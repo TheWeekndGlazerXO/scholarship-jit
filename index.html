@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scholarship Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --surface3: #252533;
+    --border: #2a2a3a;
+    --border2: #3a3a52;
+    --accent: #7b5cf0;
+    --accent2: #a78bfa;
+    --accent3: #c4b5fd;
+    --gold: #f59e0b;
+    --gold2: #fcd34d;
+    --green: #10b981;
+    --green2: #6ee7b7;
+    --red: #ef4444;
+    --red2: #fca5a5;
+    --blue: #3b82f6;
+    --blue2: #93c5fd;
+    --orange: #f97316;
+    --text: #f1f0ff;
+    --text2: #a09ec0;
+    --text3: #6a6888;
+    --font: 'Syne', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --radius: 12px;
+    --radius2: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* Header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .header-actions {
+    display: flex; gap: 10px; align-items: center;
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 8px 16px;
+    border-radius: var(--radius2);
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #8b6cf0; }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface3); color: var(--text); border-color: var(--border2); }
+
+  .btn-danger {
+    background: rgba(239,68,68,0.15);
+    color: var(--red2);
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+  .btn-danger:hover { background: rgba(239,68,68,0.25); }
+
+  .btn-success {
+    background: rgba(16,185,129,0.15);
+    color: var(--green2);
+    border: 1px solid rgba(16,185,129,0.3);
+  }
+  .btn-success:hover { background: rgba(16,185,129,0.25); }
+
+  .btn-gold {
+    background: rgba(245,158,11,0.15);
+    color: var(--gold2);
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+  .btn-gold:hover { background: rgba(245,158,11,0.25); }
+
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+  .btn-icon { padding: 8px; aspect-ratio: 1; }
+
+  /* Main layout */
+  .main { padding: 2rem; max-width: 1600px; margin: 0 auto; }
+
+  /* Stats bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .stat-sub {
+    font-size: 0.75rem;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  /* Controls */
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius2);
+    padding: 8px 12px 8px 36px;
+    font-family: var(--font);
+    font-size: 0.875rem;
+    transition: border-color 0.15s;
+  }
+
+  .search-wrap input:focus { outline: none; border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--text3); }
+
+  .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 0.9rem; pointer-events: none;
+  }
+
+  select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius2);
+    padding: 8px 12px;
+    font-family: var(--font);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  select:focus { outline: none; border-color: var(--accent); }
+  select option { background: var(--surface2); }
+
+  /* Grid */
+  .scholarships-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 1rem;
+  }
+
+  /* Card */
+  .scholarship-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .scholarship-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+
+  .card-status-bar {
+    height: 3px;
+    width: 100%;
+  }
+
+  .card-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+
+  .card-title-area { flex: 1; min-width: 0; }
+
+  .card-name {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 4px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .card-org {
+    font-size: 0.8rem;
+    color: var(--text2);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .card-badges {
+    display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-family: var(--mono);
+  }
+
+  .badge-country { background: rgba(59,130,246,0.15); color: var(--blue2); border: 1px solid rgba(59,130,246,0.25); }
+  .badge-applied { background: rgba(16,185,129,0.15); color: var(--green2); border: 1px solid rgba(16,185,129,0.25); }
+  .badge-not-applied { background: rgba(160,158,192,0.1); color: var(--text3); border: 1px solid var(--border); }
+  .badge-shortlisted { background: rgba(245,158,11,0.15); color: var(--gold2); border: 1px solid rgba(245,158,11,0.25); }
+  .badge-rejected { background: rgba(239,68,68,0.1); color: var(--red2); border: 1px solid rgba(239,68,68,0.2); }
+  .badge-awarded { background: rgba(124,91,240,0.15); color: var(--accent3); border: 1px solid rgba(124,91,240,0.25); }
+  .badge-ib { background: rgba(124,91,240,0.12); color: var(--accent3); border: 1px solid rgba(124,91,240,0.2); }
+  .badge-deadline { background: rgba(249,115,22,0.12); color: #fdba74; border: 1px solid rgba(249,115,22,0.2); }
+
+  .card-body { padding: 0.875rem 1.25rem; flex: 1; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    margin-bottom: 10px;
+  }
+
+  .card-field { }
+
+  .field-label {
+    font-size: 0.68rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 2px;
+  }
+
+  .field-value {
+    font-size: 0.85rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .field-value.mono { font-family: var(--mono); font-size: 0.8rem; }
+  .field-value.amount { color: var(--green2); font-weight: 700; }
+  .field-value.chance { font-weight: 700; }
+
+  .card-notes {
+    font-size: 0.8rem;
+    color: var(--text2);
+    background: var(--surface2);
+    border-radius: var(--radius2);
+    padding: 8px 10px;
+    margin-top: 8px;
+    line-height: 1.5;
+    border-left: 2px solid var(--border2);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  /* Chance meter */
+  .chance-bar {
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .chance-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* Checklist */
+  .checklist {
+    margin: 8px 0;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 0.8rem;
+    color: var(--text2);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .checklist-item:hover { color: var(--text); }
+
+  .checklist-item input[type="checkbox"] {
+    width: 15px; height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .checklist-item.checked {
+    color: var(--text3);
+    text-decoration: line-through;
+  }
+
+  .card-footer {
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .deadline-text {
+    font-size: 0.78rem;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+  .deadline-text.urgent { color: var(--red2); }
+  .deadline-text.soon { color: var(--gold2); }
+  .deadline-text.ok { color: var(--green2); }
+
+  .card-actions { display: flex; gap: 6px; }
+
+  /* Empty state */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text3);
+  }
+
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+  .empty-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text2); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+
+  .modal-title { font-size: 1.1rem; font-weight: 800; }
+
+  .modal-body { padding: 1.5rem; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius2);
+    padding: 9px 12px;
+    font-family: var(--font);
+    font-size: 0.875rem;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface3);
+  }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+  .form-select option { background: var(--surface); }
+  .form-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  .form-hint {
+    font-size: 0.73rem;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* Range input */
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 2px solid var(--bg);
+  }
+
+  .range-labels {
+    display: flex; justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text3);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+
+  /* Checklist editor */
+  .checklist-editor {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    padding: 10px;
+  }
+
+  .checklist-add {
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+
+  .checklist-add input {
+    flex: 1;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius2);
+    padding: 6px 10px;
+    font-family: var(--font);
+    font-size: 0.8rem;
+  }
+  .checklist-add input:focus { outline: none; border-color: var(--accent); }
+
+  .checklist-editor-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 0;
+    font-size: 0.82rem;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+  }
+  .checklist-editor-item:last-child { border-bottom: none; }
+
+  .checklist-editor-item button {
+    background: none; border: none;
+    color: var(--text3); cursor: pointer;
+    font-size: 0.75rem; padding: 2px 4px;
+    border-radius: 4px; margin-left: auto;
+    transition: color 0.1s, background 0.1s;
+  }
+  .checklist-editor-item button:hover { color: var(--red2); background: rgba(239,68,68,0.1); }
+
+  .modal-footer {
+    padding: 1rem 1.5rem 1.5rem;
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+
+  /* Section divider in form */
+  .form-section {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent2);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    margin-top: 0.25rem;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius2);
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    animation: slideIn 0.25s ease, slideOut 0.3s 2.5s ease forwards;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .toast.success { border-color: rgba(16,185,129,0.4); color: var(--green2); }
+  .toast.error { border-color: rgba(239,68,68,0.4); color: var(--red2); }
+  .toast.info { border-color: rgba(124,91,240,0.4); color: var(--accent3); }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes slideOut {
+    to { transform: translateX(100%); opacity: 0; }
+  }
+
+  /* View toggle */
+  .view-toggle { display: flex; background: var(--surface2); border-radius: var(--radius2); border: 1px solid var(--border); overflow: hidden; }
+  .view-btn { padding: 7px 12px; background: none; border: none; color: var(--text3); cursor: pointer; font-size: 0.85rem; transition: all 0.15s; }
+  .view-btn.active { background: var(--surface3); color: var(--text); }
+
+  /* List view */
+  .scholarships-list { display: flex; flex-direction: column; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .list-item {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    font-size: 0.85rem;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-item:hover { background: var(--surface2); }
+  .list-header {
+    font-size: 0.7rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+    padding: 0.6rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .list-name { font-weight: 600; }
+  .list-sub { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+
+  /* Chance color */
+  .chance-high { color: var(--green2); }
+  .chance-mid { color: var(--gold2); }
+  .chance-low { color: var(--red2); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .main { padding: 1rem; }
+    .header { padding: 0 1rem; }
+    .scholarships-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .controls { gap: 8px; }
+    .list-item { grid-template-columns: 1fr; }
+    .list-header { display: none; }
+    .header-actions { gap: 6px; }
+  }
+
+  /* Confirm dialog */
+  .confirm-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .confirm-overlay.open { opacity: 1; pointer-events: all; }
+  .confirm-box {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    max-width: 360px;
+    width: 100%;
+    transform: scale(0.95);
+    transition: transform 0.2s;
+    text-align: center;
+  }
+  .confirm-overlay.open .confirm-box { transform: scale(1); }
+  .confirm-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .confirm-text { font-size: 0.85rem; color: var(--text2); margin-bottom: 1.25rem; line-height: 1.5; }
+  .confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* Detail view (expand card) */
+  .card-expand {
+    display: none;
+    padding: 0 1.25rem 1rem;
+  }
+  .card-expand.open { display: block; }
+
+  .progress-ring { display: inline-flex; align-items: center; gap: 8px; }
+
+  .tag { display: inline-block; background: var(--surface3); border: 1px solid var(--border); border-radius: 20px; padding: 2px 8px; font-size: 0.73rem; color: var(--text2); margin: 2px; }
+
+  /* Country flag emoji */
+  .flag { font-size: 1rem; }
+
+  /* Shortlist star button */
+  .star-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 4px 5px;
+    border-radius: 6px;
+    transition: transform 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+  .star-btn:hover { background: rgba(245,158,11,0.12); transform: scale(1.2); }
+  .star-btn.starred { filter: drop-shadow(0 0 4px #f59e0b); }
+
+  /* Detail drawer overlay */
+  .drawer-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 1500;
+    display: flex; align-items: stretch; justify-content: flex-end;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+  .drawer {
+    background: var(--surface);
+    border-left: 1px solid var(--border2);
+    width: 100%;
+    max-width: 560px;
+    height: 100%;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    display: flex; flex-direction: column;
+  }
+  .drawer-overlay.open .drawer { transform: translateX(0); }
+
+  .drawer-header {
+    padding: 1.25rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: var(--surface);
+    z-index: 2;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+
+  .drawer-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.3;
+    flex: 1;
+  }
+
+  .drawer-org {
+    font-size: 0.82rem;
+    color: var(--text2);
+    margin-top: 3px;
+  }
+
+  .drawer-close {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .drawer-close:hover { background: var(--surface3); color: var(--text); }
+
+  .drawer-body { padding: 1.25rem 1.5rem; flex: 1; }
+
+  .drawer-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .drawer-section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent2);
+    margin-bottom: 0.75rem;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+  }
+
+  .drawer-field { }
+
+  .drawer-field-label {
+    font-size: 0.68rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 3px;
+  }
+
+  .drawer-field-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .drawer-field-value.mono { font-family: var(--mono); font-size: 0.82rem; }
+  .drawer-field-value.green { color: var(--green2); }
+  .drawer-field-value.red { color: var(--red2); }
+  .drawer-field-value.gold { color: var(--gold2); }
+  .drawer-field-value.accent { color: var(--accent3); }
+
+  .drawer-net-box {
+    background: var(--surface2);
+    border-radius: var(--radius2);
+    padding: 12px 14px;
+    margin-bottom: 1rem;
+  }
+
+  .drawer-stacking {
+    background: rgba(124,91,240,0.08);
+    border: 1px solid rgba(124,91,240,0.2);
+    border-radius: var(--radius2);
+    padding: 10px 14px;
+    font-size: 0.83rem;
+    color: var(--text2);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+
+  .drawer-bar-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+
+  .drawer-bar-label {
+    font-size: 0.75rem;
+    color: var(--text3);
+    min-width: 110px;
+  }
+
+  .drawer-bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .drawer-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+
+  .drawer-bar-pct {
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: var(--mono);
+    min-width: 34px;
+    text-align: right;
+  }
+
+  .drawer-notes {
+    background: var(--surface2);
+    border-left: 3px solid var(--border2);
+    border-radius: 0 var(--radius2) var(--radius2) 0;
+    padding: 10px 14px;
+    font-size: 0.84rem;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .drawer-footer {
+    padding: 1rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+
+  .drawer-checklist-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0;
+    font-size: 0.84rem;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .drawer-checklist-item:last-child { border-bottom: none; }
+  .drawer-checklist-item:hover { color: var(--text); }
+  .drawer-checklist-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .drawer-checklist-item.done { color: var(--text3); text-decoration: line-through; }
+
+  /* Card clickable cursor */
+  .scholarship-card .card-clickzone { cursor: pointer; }
+
+  @media (max-width: 600px) {
+    .drawer { max-width: 100%; }
+    .drawer-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    ScholarTrack
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="importData()">⬆ Import</button>
+    <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Export</button>
+    <input type="file" id="importFile" style="display:none" accept=".json" onchange="handleImport(event)">
+    <button class="btn btn-primary" onclick="openModal()">+ Add Scholarship</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- Stats -->
+  <div class="stats-bar" id="statsBar"></div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search scholarships..." oninput="renderAll()">
+    </div>
+    <select id="filterCountry" onchange="renderAll()">
+      <option value="">All Countries</option>
+    </select>
+    <select id="filterStatus" onchange="renderAll()">
+      <option value="">All Statuses</option>
+      <option value="Not Applied">Not Applied</option>
+      <option value="Applied">Applied</option>
+      <option value="Shortlisted">Shortlisted</option>
+      <option value="Awarded">Awarded</option>
+      <option value="Rejected">Rejected</option>
+    </select>
+    <select id="filterType" onchange="renderAll()">
+      <option value="">All Types</option>
+      <option value="Full">Full Ride</option>
+      <option value="Partial">Partial</option>
+      <option value="Merit">Merit-based</option>
+      <option value="Need">Need-based</option>
+    </select>
+    <select id="sortBy" onchange="renderAll()">
+      <option value="deadline">Sort: Deadline</option>
+      <option value="chance">Sort: Chance % ↑</option>
+      <option value="net_balance">Sort: Remaining Cost ↑</option>
+      <option value="zero_odds">Sort: $0 Odds ↑</option>
+      <option value="ib35_chance">Sort: IB35 Chance ↑</option>
+      <option value="amount">Sort: Scholarship Value ↑</option>
+      <option value="name">Sort: Name</option>
+      <option value="country">Sort: Country</option>
+      <option value="added">Sort: Recently Added</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" id="btnShortlist" onclick="toggleShortlistFilter()" title="Show starred only">☆ Shortlist</button>
+    <div class="view-toggle">
+      <button class="view-btn active" id="btnGrid" onclick="setView('grid')">⊞</button>
+      <button class="view-btn" id="btnList" onclick="setView('list')">≡</button>
+    </div>
+  </div>
+
+  <!-- Scholarship list -->
+  <div id="scholarshipsContainer"></div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add Scholarship</div>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="scholarshipForm" onsubmit="saveScholarship(event)">
+        <div class="form-grid">
+
+          <div class="form-section">Basic Information</div>
+
+          <div class="form-group full">
+            <label class="form-label">Scholarship Name *</label>
+            <input type="text" class="form-input" id="f_name" required placeholder="e.g. Rhodes Scholarship 2025">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Organisation / University *</label>
+            <input type="text" class="form-input" id="f_org" required placeholder="e.g. University of Oxford">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Country</label>
+            <input type="text" class="form-input" id="f_country" placeholder="e.g. United Kingdom">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Application Link</label>
+            <input type="url" class="form-input" id="f_link" placeholder="https://...">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Deadline</label>
+            <input type="date" class="form-input" id="f_deadline">
+          </div>
+
+          <div class="form-section">Eligibility & Requirements</div>
+
+          <div class="form-group">
+            <label class="form-label">IB Score Required (min)</label>
+            <input type="number" class="form-input" id="f_ib" min="24" max="45" placeholder="e.g. 38">
+            <span class="form-hint">Out of 45</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">GPA Required (min)</label>
+            <input type="text" class="form-input" id="f_gpa" placeholder="e.g. 3.8 / 4.0">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Field of Study</label>
+            <input type="text" class="form-input" id="f_field" placeholder="e.g. Engineering, Medicine, Any">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nationality Requirement</label>
+            <input type="text" class="form-input" id="f_nationality" placeholder="e.g. African Students, Open">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Degree Level</label>
+            <select class="form-select" id="f_degree">
+              <option value="">Select...</option>
+              <option>Undergraduate</option>
+              <option>Masters</option>
+              <option>PhD</option>
+              <option>Any</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Language Requirement</label>
+            <input type="text" class="form-input" id="f_language" placeholder="e.g. IELTS 7.0, None">
+          </div>
+
+          <div class="form-section">Financial Details</div>
+
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-select" id="f_type">
+              <option value="">Select...</option>
+              <option value="Full">Full Ride</option>
+              <option value="Partial">Partial</option>
+              <option value="Merit">Merit-based</option>
+              <option value="Need">Need-based</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Annual Tuition Covered</label>
+            <input type="text" class="form-input" id="f_tuition" placeholder="e.g. $45,000 / £18,000">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Base Annual Tuition (Full Cost)</label>
+            <input type="text" class="form-input" id="f_base_tuition" placeholder="e.g. $33,220 CAD">
+            <span class="form-hint">Total cost before any scholarship</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Net Remaining Balance / Year</label>
+            <input type="text" class="form-input" id="f_net_balance" placeholder="e.g. $13,220 CAD or $0">
+            <span class="form-hint">What you'd still owe after this scholarship</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Living Stipend</label>
+            <input type="text" class="form-input" id="f_stipend" placeholder="e.g. $15,000/yr, Included">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Duration</label>
+            <input type="text" class="form-input" id="f_duration" placeholder="e.g. 4 years, Full programme">
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">$0 Stacking Strategy</label>
+            <textarea class="form-textarea" id="f_stacking" rows="2" placeholder="e.g. Stack with Schwartz Business Academy bursaries + 10hr/wk work-study to eliminate remaining $16,294"></textarea>
+            <span class="form-hint">How you plan to cover the remaining balance</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Odds of Reaching $0</label>
+            <input type="range" id="f_zero_odds" min="0" max="100" value="50" oninput="updateZeroOddsLabel(this.value)">
+            <div class="range-labels">
+              <span>0%</span>
+              <span id="zeroOddsLabel" style="color: var(--green2); font-weight: 600;">50%</span>
+              <span>100%</span>
+            </div>
+            <span class="form-hint">Realistic chance of reaching $0 net cost</span>
+          </div>
+
+          <div class="form-section">Tracking & Estimation</div>
+
+          <div class="form-group">
+            <label class="form-label">Application Status</label>
+            <select class="form-select" id="f_status">
+              <option value="Not Applied">Not Applied</option>
+              <option value="Applied">Applied</option>
+              <option value="Shortlisted">Shortlisted</option>
+              <option value="Awarded">Awarded</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Your Estimated Chance</label>
+            <input type="range" id="f_chance" min="0" max="100" value="30" oninput="updateChanceLabel(this.value)">
+            <div class="range-labels">
+              <span>0%</span>
+              <span id="chanceLabel" style="color: var(--accent2); font-weight: 600;">30%</span>
+              <span>100%</span>
+            </div>
+            <span class="form-hint">Your Gemini-informed estimate of getting this</span>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Application Checklist</label>
+            <div class="checklist-editor" id="checklistEditor">
+              <div id="checklistItems"></div>
+              <div class="checklist-add">
+                <input type="text" id="newCheckItem" placeholder="Add task (e.g. Write personal statement)">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="addCheckItem()">+ Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Personal Notes</label>
+            <textarea class="form-textarea" id="f_notes" rows="3" placeholder="Why you're a good fit, tips, interview notes..."></textarea>
+          </div>
+
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveScholarship(event)">💾 Save Scholarship</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Delete Scholarship?</div>
+    <div class="confirm-text" id="confirmText">This action cannot be undone.</div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Drawer -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawerOutside(event)">
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title" id="drawerTitle"></div>
+        <div class="drawer-org" id="drawerOrg"></div>
+      </div>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer" id="drawerFooter"></div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ===================== DATA MANAGEMENT =====================
+
+let scholarships = [];
+let editingId = null;
+let currentView = 'grid';
+let checklistItems = [];
+let showShortlistOnly = false;
+
+const STORAGE_KEY = 'scholarTrack_v1';
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) scholarships = JSON.parse(saved);
+  } catch(e) { scholarships = []; }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(scholarships));
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+}
+
+// ===================== MODAL =====================
+
+function openModal(id = null) {
+  editingId = id;
+  const overlay = document.getElementById('modal');
+  document.getElementById('modalTitle').textContent = id ? 'Edit Scholarship' : 'Add Scholarship';
+
+  if (id) {
+    const s = scholarships.find(x => x.id === id);
+    if (s) fillForm(s);
+  } else {
+    clearForm();
+  }
+
+  overlay.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  editingId = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+function clearForm() {
+  ['f_name','f_org','f_country','f_link','f_deadline','f_ib','f_gpa','f_field',
+   'f_nationality','f_language','f_tuition','f_base_tuition','f_net_balance',
+   'f_stipend','f_duration','f_stacking','f_notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('f_status').value = 'Not Applied';
+  document.getElementById('f_degree').value = '';
+  document.getElementById('f_type').value = '';
+  document.getElementById('f_chance').value = 30;
+  document.getElementById('chanceLabel').textContent = '30%';
+  document.getElementById('f_zero_odds').value = 50;
+  document.getElementById('zeroOddsLabel').textContent = '50%';
+  checklistItems = getDefaultChecklist();
+  renderChecklistEditor();
+}
+
+function getDefaultChecklist() {
+  return [
+    { id: generateId(), text: 'Research requirements', done: false },
+    { id: generateId(), text: 'Request recommendation letters', done: false },
+    { id: generateId(), text: 'Write personal statement', done: false },
+    { id: generateId(), text: 'Prepare transcripts', done: false },
+    { id: generateId(), text: 'Submit application', done: false },
+  ];
+}
+
+function fillForm(s) {
+  const fields = {
+    f_name: s.name, f_org: s.org, f_country: s.country, f_link: s.link,
+    f_deadline: s.deadline, f_ib: s.ib, f_gpa: s.gpa, f_field: s.field,
+    f_nationality: s.nationality, f_language: s.language, f_tuition: s.tuition,
+    f_base_tuition: s.base_tuition, f_net_balance: s.net_balance,
+    f_stipend: s.stipend, f_duration: s.duration,
+    f_stacking: s.stacking, f_notes: s.notes,
+    f_status: s.status, f_degree: s.degree, f_type: s.type
+  };
+  Object.entries(fields).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined && val !== null) el.value = val;
+  });
+  document.getElementById('f_chance').value = s.chance || 30;
+  document.getElementById('chanceLabel').textContent = (s.chance || 30) + '%';
+  const zo = s.zero_odds !== undefined ? s.zero_odds : 50;
+  document.getElementById('f_zero_odds').value = zo;
+  document.getElementById('zeroOddsLabel').textContent = zo + '%';
+  checklistItems = s.checklist ? JSON.parse(JSON.stringify(s.checklist)) : getDefaultChecklist();
+  renderChecklistEditor();
+}
+
+function updateChanceLabel(val) {
+  const label = document.getElementById('chanceLabel');
+  label.textContent = val + '%';
+  const n = parseInt(val);
+  label.style.color = n >= 60 ? 'var(--green2)' : n >= 30 ? 'var(--gold2)' : 'var(--red2)';
+}
+
+function updateZeroOddsLabel(val) {
+  const label = document.getElementById('zeroOddsLabel');
+  label.textContent = val + '%';
+  const n = parseInt(val);
+  label.style.color = n >= 60 ? 'var(--green2)' : n >= 30 ? 'var(--gold2)' : 'var(--red2)';
+}
+
+// ===================== CHECKLIST EDITOR =====================
+
+function renderChecklistEditor() {
+  const container = document.getElementById('checklistItems');
+  container.innerHTML = '';
+  checklistItems.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'checklist-editor-item';
+    div.innerHTML = `
+      <span style="flex:1; font-size:0.82rem; color:var(--text2)">${escapeHtml(item.text)}</span>
+      <button type="button" onclick="removeCheckItem(${i})">✕</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function addCheckItem() {
+  const input = document.getElementById('newCheckItem');
+  const text = input.value.trim();
+  if (!text) return;
+  checklistItems.push({ id: generateId(), text, done: false });
+  input.value = '';
+  renderChecklistEditor();
+}
+
+function removeCheckItem(i) {
+  checklistItems.splice(i, 1);
+  renderChecklistEditor();
+}
+
+document.getElementById('newCheckItem').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addCheckItem(); }
+});
+
+// ===================== SAVE =====================
+
+function saveScholarship(e) {
+  if (e) e.preventDefault();
+
+  const name = document.getElementById('f_name').value.trim();
+  const org = document.getElementById('f_org').value.trim();
+  if (!name || !org) { showToast('Please fill in required fields', 'error'); return; }
+
+  const scholarship = {
+    id: editingId || generateId(),
+    name,
+    org,
+    country: document.getElementById('f_country').value.trim(),
+    link: document.getElementById('f_link').value.trim(),
+    deadline: document.getElementById('f_deadline').value,
+    ib: document.getElementById('f_ib').value,
+    gpa: document.getElementById('f_gpa').value.trim(),
+    field: document.getElementById('f_field').value.trim(),
+    nationality: document.getElementById('f_nationality').value.trim(),
+    degree: document.getElementById('f_degree').value,
+    language: document.getElementById('f_language').value.trim(),
+    type: document.getElementById('f_type').value,
+    tuition: document.getElementById('f_tuition').value.trim(),
+    base_tuition: document.getElementById('f_base_tuition').value.trim(),
+    net_balance: document.getElementById('f_net_balance').value.trim(),
+    stipend: document.getElementById('f_stipend').value.trim(),
+    duration: document.getElementById('f_duration').value.trim(),
+    stacking: document.getElementById('f_stacking').value.trim(),
+    status: document.getElementById('f_status').value,
+    chance: parseInt(document.getElementById('f_chance').value),
+    zero_odds: parseInt(document.getElementById('f_zero_odds').value),
+    notes: document.getElementById('f_notes').value.trim(),
+    checklist: JSON.parse(JSON.stringify(checklistItems)),
+    addedAt: editingId ? (scholarships.find(x=>x.id===editingId)?.addedAt || new Date().toISOString()) : new Date().toISOString(),
+  };
+
+  if (editingId) {
+    const idx = scholarships.findIndex(x => x.id === editingId);
+    if (idx !== -1) scholarships[idx] = scholarship;
+    showToast('Scholarship updated', 'success');
+  } else {
+    scholarships.unshift(scholarship);
+    showToast('Scholarship added!', 'success');
+  }
+
+  saveData();
+  closeModal();
+  renderAll();
+}
+
+// ===================== DELETE =====================
+
+let pendingDeleteId = null;
+
+function deleteScholarship(id) {
+  pendingDeleteId = id;
+  const s = scholarships.find(x => x.id === id);
+  document.getElementById('confirmTitle').textContent = 'Delete Scholarship?';
+  document.getElementById('confirmText').textContent = `Remove "${s?.name}" from your tracker?`;
+  document.getElementById('confirmBtn').onclick = confirmDelete;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function confirmDelete() {
+  scholarships = scholarships.filter(x => x.id !== pendingDeleteId);
+  saveData();
+  closeConfirm();
+  renderAll();
+  showToast('Scholarship removed', 'info');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  pendingDeleteId = null;
+}
+
+// ===================== CHECKLIST TOGGLE =====================
+
+function toggleCheck(scholarshipId, checkId) {
+  const s = scholarships.find(x => x.id === scholarshipId);
+  if (!s) return;
+  const item = s.checklist?.find(c => c.id === checkId);
+  if (item) {
+    item.done = !item.done;
+    saveData();
+    renderAll();
+  }
+}
+
+// ===================== RENDER =====================
+
+function getFilteredSorted() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const country = document.getElementById('filterCountry').value;
+  const status = document.getElementById('filterStatus').value;
+  const type = document.getElementById('filterType').value;
+  const sort = document.getElementById('sortBy').value;
+
+  let list = scholarships.filter(s => {
+    const matchSearch = !search || [s.name, s.org, s.country, s.field, s.nationality].some(v => v?.toLowerCase().includes(search));
+    const matchCountry = !country || s.country === country;
+    const matchStatus = !status || s.status === status;
+    const matchType = !type || s.type === type;
+    const matchShortlist = !showShortlistOnly || s.starred;
+    return matchSearch && matchCountry && matchStatus && matchType && matchShortlist;
+  });
+
+  const extractBal = t => {
+    if (!t) return 999999;
+    if (t.includes('$0') || t === '0') return 0;
+    return parseFloat(t.replace(/[^0-9.]/g, '')) || 999999;
+  };
+
+  list.sort((a, b) => {
+    if (sort === 'deadline') {
+      if (!a.deadline && !b.deadline) return 0;
+      if (!a.deadline) return 1;
+      if (!b.deadline) return -1;
+      return new Date(a.deadline) - new Date(b.deadline);
+    }
+    if (sort === 'chance') return (b.chance || 0) - (a.chance || 0);
+    if (sort === 'net_balance') return extractBal(a.net_balance) - extractBal(b.net_balance);
+    if (sort === 'zero_odds') return (b.zero_odds || 0) - (a.zero_odds || 0);
+    if (sort === 'ib35_chance') return (b.ib35_chance || 0) - (a.ib35_chance || 0);
+    if (sort === 'amount') {
+      const extractNum = t => parseFloat((t || '').replace(/[^0-9.]/g, '')) || 0;
+      return extractNum(b.tuition) - extractNum(a.tuition);
+    }
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    if (sort === 'country') return (a.country || '').localeCompare(b.country || '');
+    if (sort === 'added') return new Date(b.addedAt) - new Date(a.addedAt);
+    return 0;
+  });
+
+  return list;
+}
+
+function renderAll() {
+  updateCountryFilter();
+  renderStats();
+
+  const list = getFilteredSorted();
+  const container = document.getElementById('scholarshipsContainer');
+
+  if (currentView === 'grid') {
+    container.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'scholarships-grid';
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🎓</div><div class="empty-title">No scholarships found</div><div>Add your first scholarship or adjust filters</div></div>`;
+    } else {
+      list.forEach(s => grid.appendChild(buildCard(s)));
+    }
+    container.appendChild(grid);
+  } else {
+    renderListView(list, container);
+  }
+}
+
+function renderListView(list, container) {
+  container.innerHTML = '';
+  const wrapper = document.createElement('div');
+  wrapper.className = 'scholarships-list';
+
+  const header = document.createElement('div');
+  header.className = 'list-item list-header';
+  header.innerHTML = `<div>Scholarship</div><div>Country</div><div>Deadline</div><div>Chance</div><div>Net Balance/yr</div><div>Status</div><div></div>`;
+  wrapper.appendChild(header);
+
+  if (list.length === 0) {
+    const empty = document.createElement('div');
+    empty.style = 'padding: 2rem; text-align: center; color: var(--text3);';
+    empty.textContent = 'No scholarships found';
+    wrapper.appendChild(empty);
+  } else {
+    list.forEach(s => {
+      const item = document.createElement('div');
+      item.className = 'list-item';
+      const dl = deadlineInfo(s.deadline);
+      const chanceClass = (s.chance||0) >= 60 ? 'chance-high' : (s.chance||0) >= 30 ? 'chance-mid' : 'chance-low';
+      item.style.cursor = 'pointer';
+      item.addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.tagName === 'INPUT') return;
+        openDrawer(s.id);
+      });
+      item.innerHTML = `
+        <div>
+          <div class="list-name">${escapeHtml(s.name)}</div>
+          <div class="list-sub">${escapeHtml(s.org)}</div>
+        </div>
+        <div>${escapeHtml(s.country || '—')}</div>
+        <div class="${dl.cls}">${dl.text}</div>
+        <div class="${chanceClass}">${s.chance || 0}%</div>
+        <div style="color:${s.net_balance && (s.net_balance.includes('$0') || s.net_balance === '0') ? 'var(--green2)' : 'var(--red2)'}; font-weight:600;">${escapeHtml(s.net_balance || s.tuition || '—')}</div>
+        <div>${buildStatusBadge(s.status)}</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="star-btn ${s.starred ? 'starred' : ''}" onclick="event.stopPropagation();toggleStar('${s.id}')">${s.starred ? '⭐' : '☆'}</button>
+          ${s.link ? `<a href="${escapeAttr(s.link)}" target="_blank" class="btn btn-ghost btn-sm btn-icon" onclick="event.stopPropagation()">🔗</a>` : ''}
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="event.stopPropagation();openModal('${s.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();deleteScholarship('${s.id}')">🗑</button>
+        </div>
+      `;
+      wrapper.appendChild(item);
+    });
+  }
+  container.appendChild(wrapper);
+}
+
+function buildCard(s) {
+  const card = document.createElement('div');
+  card.className = 'scholarship-card';
+
+  const statusColor = {
+    'Applied': '#10b981',
+    'Shortlisted': '#f59e0b',
+    'Awarded': '#7b5cf0',
+    'Rejected': '#ef4444',
+    'Not Applied': '#3a3a52'
+  };
+
+  const dl = deadlineInfo(s.deadline);
+  const chanceClass = (s.chance||0) >= 60 ? 'chance-high' : (s.chance||0) >= 30 ? 'chance-mid' : 'chance-low';
+  const chanceColor = (s.chance||0) >= 60 ? '#10b981' : (s.chance||0) >= 30 ? '#f59e0b' : '#ef4444';
+
+  const zo = s.zero_odds !== undefined ? s.zero_odds : null;
+  const zoColor = zo === null ? '#6a6888' : zo >= 60 ? '#10b981' : zo >= 30 ? '#f59e0b' : '#ef4444';
+
+  const netBal = s.net_balance || '';
+  const isZero = netBal.includes('$0') || netBal.toLowerCase() === '0';
+  const netBalColor = isZero ? '#10b981' : '#fca5a5';
+  const netBalIcon = isZero ? '✅' : '⚡';
+
+  const checklistDone = (s.checklist || []).filter(c => c.done).length;
+  const checklistTotal = (s.checklist || []).length;
+
+  const ib35c = s.ib35_chance || 0;
+  const ib35z = s.ib35_zero_odds || 0;
+  const hasIb35 = ib35c > 0 || ib35z > 0;
+  const ib35Uplift = ib35c - (s.chance || 0);
+  const ib35ZUplift = ib35z - (zo || 0);
+
+  const isStarred = s.starred || false;
+
+  card.innerHTML = `
+    <div class="card-status-bar" style="background: ${statusColor[s.status] || statusColor['Not Applied']}"></div>
+    <div class="card-header card-clickzone">
+      <div class="card-title-area">
+        <div class="card-name">${escapeHtml(s.name)}</div>
+        <div class="card-org">${escapeHtml(s.org)}</div>
+      </div>
+      <div class="card-badges" style="align-items:center;">
+        <button class="star-btn ${isStarred ? 'starred' : ''}" title="${isStarred ? 'Remove from shortlist' : 'Add to shortlist'}" onclick="event.stopPropagation(); toggleStar('${s.id}')">${isStarred ? '⭐' : '☆'}</button>
+        ${s.country ? `<span class="badge badge-country">${escapeHtml(s.country)}</span>` : ''}
+        ${buildStatusBadge(s.status)}
+      </div>
+    </div>
+    <div class="card-body card-clickzone">
+      <div class="card-grid">
+        ${s.ib ? `<div class="card-field"><div class="field-label">IB Required</div><div class="field-value mono">${escapeHtml(String(s.ib))} / 45</div></div>` : ''}
+        ${s.degree ? `<div class="card-field"><div class="field-label">Degree</div><div class="field-value">${escapeHtml(s.degree)}</div></div>` : ''}
+        ${s.base_tuition ? `<div class="card-field"><div class="field-label">Base Tuition/yr</div><div class="field-value mono" style="color:var(--text2)">${escapeHtml(s.base_tuition)}</div></div>` : ''}
+        ${s.tuition ? `<div class="card-field"><div class="field-label">Scholarship Value</div><div class="field-value amount">${escapeHtml(s.tuition)}</div></div>` : ''}
+        ${s.stipend ? `<div class="card-field"><div class="field-label">Stipend</div><div class="field-value">${escapeHtml(s.stipend)}</div></div>` : ''}
+        ${s.duration ? `<div class="card-field"><div class="field-label">Duration</div><div class="field-value">${escapeHtml(s.duration)}</div></div>` : ''}
+        ${s.type ? `<div class="card-field"><div class="field-label">Type</div><div class="field-value">${escapeHtml(s.type)} ${s.type === 'Full' ? '🎯' : ''}</div></div>` : ''}
+        ${s.field ? `<div class="card-field"><div class="field-label">Field</div><div class="field-value">${escapeHtml(s.field)}</div></div>` : ''}
+      </div>
+
+      ${netBal ? `
+      <div style="background:var(--surface2); border-radius:var(--radius2); padding: 8px 12px; margin-bottom: 10px; border: 1px solid ${isZero ? 'rgba(16,185,129,0.25)' : 'rgba(239,68,68,0.2)'};">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="field-label">Net Remaining Balance/yr</span>
+          <span style="font-size:0.7rem; color:${zoColor}; font-family:var(--mono);">${zo !== null ? `$0 odds: ${zo}%` : ''}</span>
+        </div>
+        <div style="font-size:1rem; font-weight:800; color:${netBalColor}; margin-top:2px;">${netBalIcon} ${escapeHtml(netBal)}</div>
+        ${s.stacking ? `<div style="font-size:0.75rem; color:var(--text3); margin-top:4px; line-height:1.4;">📦 ${escapeHtml(s.stacking)}</div>` : ''}
+      </div>` : ''}
+
+      <div style="margin-bottom: 10px;">
+        <div class="field-label" style="margin-bottom: 4px;">Your Chance (Gemini Estimate)</div>
+        <div style="display:flex; align-items: center; gap: 10px;">
+          <div class="chance-bar" style="flex:1"><div class="chance-fill" style="width:${s.chance||0}%; background:${chanceColor}"></div></div>
+          <span class="field-value chance ${chanceClass}" style="min-width: 36px; text-align: right">${s.chance||0}%</span>
+        </div>
+      </div>
+
+      ${hasIb35 ? `
+      <div style="background:rgba(124,91,240,0.08); border:1px solid rgba(124,91,240,0.2); border-radius:var(--radius2); padding:8px 10px; margin-bottom:10px;">
+        <div style="font-size:0.68rem; color:var(--accent2); text-transform:uppercase; letter-spacing:0.8px; font-weight:700; margin-bottom:4px;">⚡ At IB 35</div>
+        <div style="display:flex; gap:16px; font-size:0.8rem;">
+          <div>
+            <span style="color:var(--text3);">Chance: </span>
+            <span style="color:${ib35c>=60?'var(--green2)':ib35c>=30?'var(--gold2)':'var(--red2)'}; font-weight:700;">${ib35c}%</span>
+            ${ib35Uplift>0?`<span style="color:var(--green2);font-size:0.7rem;"> +${ib35Uplift}%</span>`:''}
+          </div>
+          <div>
+            <span style="color:var(--text3);">$0 Odds: </span>
+            <span style="color:${ib35z>=60?'var(--green2)':ib35z>=30?'var(--gold2)':'var(--red2)'}; font-weight:700;">${ib35z}%</span>
+            ${ib35ZUplift>0?`<span style="color:var(--green2);font-size:0.7rem;"> +${ib35ZUplift}%</span>`:''}
+          </div>
+        </div>
+      </div>` : ''}
+
+      ${checklistTotal > 0 ? `
+      <div style="margin-bottom: 8px;">
+        <div class="field-label" style="margin-bottom: 4px;">Checklist — ${checklistDone}/${checklistTotal} done</div>
+        <div class="checklist">
+          ${(s.checklist || []).map(c => `
+            <label class="checklist-item ${c.done ? 'checked' : ''}" onclick="event.stopPropagation()">
+              <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleCheck('${s.id}','${c.id}')">
+              <span>${escapeHtml(c.text)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>` : ''}
+
+      ${s.notes ? `<div class="card-notes">${escapeHtml(s.notes)}</div>` : ''}
+    </div>
+    <div class="card-footer">
+      <div>
+        ${s.deadline ? `<div class="deadline-text ${dl.cls}">📅 ${dl.full}</div>` : '<div class="deadline-text">No deadline set</div>'}
+      </div>
+      <div class="card-actions">
+        ${s.link ? `<a href="${escapeAttr(s.link)}" target="_blank" class="btn btn-gold btn-sm" onclick="event.stopPropagation()">🔗 Apply</a>` : ''}
+        <button class="btn btn-ghost btn-sm btn-icon" title="Edit" onclick="event.stopPropagation(); openModal('${s.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" title="Delete" onclick="event.stopPropagation(); deleteScholarship('${s.id}')">🗑</button>
+      </div>
+    </div>
+  `;
+
+  // Click anywhere on header/body opens drawer
+  card.querySelectorAll('.card-clickzone').forEach(el => {
+    el.addEventListener('click', () => openDrawer(s.id));
+  });
+
+  return card;
+}
+
+function buildStatusBadge(status) {
+  const map = {
+    'Applied': 'badge-applied',
+    'Shortlisted': 'badge-shortlisted',
+    'Awarded': 'badge-awarded',
+    'Rejected': 'badge-rejected',
+    'Not Applied': 'badge-not-applied'
+  };
+  return `<span class="badge ${map[status] || 'badge-not-applied'}">${escapeHtml(status || 'Not Applied')}</span>`;
+}
+
+function deadlineInfo(deadline) {
+  if (!deadline) return { text: '—', full: '—', cls: '' };
+  const now = new Date();
+  const dl = new Date(deadline);
+  const days = Math.ceil((dl - now) / 86400000);
+
+  let text, cls;
+  if (days < 0) { text = `${Math.abs(days)}d ago`; cls = 'deadline-text'; }
+  else if (days === 0) { text = 'Today!'; cls = 'urgent'; }
+  else if (days <= 7) { text = `${days}d left`; cls = 'urgent'; }
+  else if (days <= 30) { text = `${days}d left`; cls = 'soon'; }
+  else { text = `${days}d left`; cls = 'ok'; }
+
+  const full = dl.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return { text, full, cls };
+}
+
+// ===================== SHORTLIST =====================
+
+function toggleShortlistFilter() {
+  showShortlistOnly = !showShortlistOnly;
+  const btn = document.getElementById('btnShortlist');
+  btn.textContent = showShortlistOnly ? '⭐ Shortlist' : '☆ Shortlist';
+  btn.style.color = showShortlistOnly ? 'var(--gold2)' : '';
+  btn.style.borderColor = showShortlistOnly ? 'rgba(245,158,11,0.4)' : '';
+  renderAll();
+}
+
+function toggleStar(id) {
+  const s = scholarships.find(x => x.id === id);
+  if (!s) return;
+  s.starred = !s.starred;
+  saveData();
+  renderAll();
+  showToast(s.starred ? '⭐ Added to shortlist' : 'Removed from shortlist', s.starred ? 'success' : 'info');
+}
+
+// ===================== DETAIL DRAWER =====================
+
+function openDrawer(id) {
+  const s = scholarships.find(x => x.id === id);
+  if (!s) return;
+
+  const zo = s.zero_odds !== undefined ? s.zero_odds : null;
+  const zoColor = zo === null ? '#6a6888' : zo >= 60 ? 'var(--green2)' : zo >= 30 ? 'var(--gold2)' : 'var(--red2)';
+  const netBal = s.net_balance || '';
+  const isZero = netBal.includes('$0') || netBal.toLowerCase() === '0';
+  const chanceColor = (s.chance||0) >= 60 ? 'var(--green2)' : (s.chance||0) >= 30 ? 'var(--gold2)' : 'var(--red2)';
+  const ib35c = s.ib35_chance || 0;
+  const ib35z = s.ib35_zero_odds || 0;
+  const ib35cColor = ib35c >= 60 ? 'var(--green2)' : ib35c >= 30 ? 'var(--gold2)' : 'var(--red2)';
+  const ib35zColor = ib35z >= 60 ? 'var(--green2)' : ib35z >= 30 ? 'var(--gold2)' : 'var(--red2)';
+  const dl = deadlineInfo(s.deadline);
+  const checklistDone = (s.checklist || []).filter(c => c.done).length;
+  const checklistTotal = (s.checklist || []).length;
+  const isStarred = s.starred || false;
+
+  document.getElementById('drawerTitle').textContent = s.name;
+  document.getElementById('drawerOrg').innerHTML = `${escapeHtml(s.org)} ${s.country ? `<span style="margin-left:6px;" class="badge badge-country">${escapeHtml(s.country)}</span>` : ''}`;
+
+  document.getElementById('drawerBody').innerHTML = `
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">Financial Overview</div>
+      ${netBal ? `
+      <div class="drawer-net-box" style="border:1px solid ${isZero ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.2)'}">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:0.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;">Net Remaining Balance / yr</span>
+          ${zo !== null ? `<span style="font-size:0.72rem;color:${zoColor};font-family:var(--mono);">$0 odds: ${zo}%</span>` : ''}
+        </div>
+        <div style="font-size:1.4rem;font-weight:900;color:${isZero ? 'var(--green2)' : 'var(--red2)'};">${isZero ? '✅' : '⚡'} ${escapeHtml(netBal)}</div>
+      </div>` : ''}
+      <div class="drawer-grid">
+        ${s.base_tuition ? `<div class="drawer-field"><div class="drawer-field-label">Base Tuition / yr</div><div class="drawer-field-value mono" style="color:var(--text2)">${escapeHtml(s.base_tuition)}</div></div>` : ''}
+        ${s.tuition ? `<div class="drawer-field"><div class="drawer-field-label">Scholarship Value</div><div class="drawer-field-value green">${escapeHtml(s.tuition)}</div></div>` : ''}
+        ${s.stipend && s.stipend !== 'None' ? `<div class="drawer-field"><div class="drawer-field-label">Living Stipend</div><div class="drawer-field-value accent">${escapeHtml(s.stipend)}</div></div>` : ''}
+        ${s.type ? `<div class="drawer-field"><div class="drawer-field-label">Award Type</div><div class="drawer-field-value">${escapeHtml(s.type)} ${s.type === 'Full' ? '🎯' : ''}</div></div>` : ''}
+        ${s.duration ? `<div class="drawer-field"><div class="drawer-field-label">Duration</div><div class="drawer-field-value">${escapeHtml(s.duration)}</div></div>` : ''}
+      </div>
+      ${s.stacking ? `<div class="drawer-stacking" style="margin-top:10px;">📦 <strong>$0 Stack Strategy:</strong> ${escapeHtml(s.stacking)}</div>` : ''}
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">Chances & Estimates</div>
+      <div class="drawer-bar-row">
+        <div class="drawer-bar-label">Chance (IB 32)</div>
+        <div class="drawer-bar-track"><div class="drawer-bar-fill" style="width:${s.chance||0}%;background:${chanceColor}"></div></div>
+        <div class="drawer-bar-pct" style="color:${chanceColor}">${s.chance||0}%</div>
+      </div>
+      ${ib35c ? `<div class="drawer-bar-row">
+        <div class="drawer-bar-label">Chance (IB 35 ⚡)</div>
+        <div class="drawer-bar-track"><div class="drawer-bar-fill" style="width:${ib35c}%;background:${ib35cColor}"></div></div>
+        <div class="drawer-bar-pct" style="color:${ib35cColor}">${ib35c}%</div>
+      </div>` : ''}
+      ${zo !== null ? `<div class="drawer-bar-row">
+        <div class="drawer-bar-label">$0 Odds (IB 32)</div>
+        <div class="drawer-bar-track"><div class="drawer-bar-fill" style="width:${zo}%;background:${zoColor}"></div></div>
+        <div class="drawer-bar-pct" style="color:${zoColor}">${zo}%</div>
+      </div>` : ''}
+      ${ib35z ? `<div class="drawer-bar-row">
+        <div class="drawer-bar-label">$0 Odds (IB 35 ⚡)</div>
+        <div class="drawer-bar-track"><div class="drawer-bar-fill" style="width:${ib35z}%;background:${ib35zColor}"></div></div>
+        <div class="drawer-bar-pct" style="color:${ib35zColor}">${ib35z}%</div>
+      </div>` : ''}
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">Eligibility Requirements</div>
+      <div class="drawer-grid">
+        ${s.ib ? `<div class="drawer-field"><div class="drawer-field-label">IB Score (min)</div><div class="drawer-field-value mono accent">${escapeHtml(String(s.ib))} / 45</div></div>` : ''}
+        ${s.gpa ? `<div class="drawer-field"><div class="drawer-field-label">GPA Required</div><div class="drawer-field-value mono">${escapeHtml(s.gpa)}</div></div>` : ''}
+        ${s.degree ? `<div class="drawer-field"><div class="drawer-field-label">Degree Level</div><div class="drawer-field-value">${escapeHtml(s.degree)}</div></div>` : ''}
+        ${s.field ? `<div class="drawer-field"><div class="drawer-field-label">Field of Study</div><div class="drawer-field-value">${escapeHtml(s.field)}</div></div>` : ''}
+        ${s.nationality ? `<div class="drawer-field"><div class="drawer-field-label">Nationality</div><div class="drawer-field-value">${escapeHtml(s.nationality)}</div></div>` : ''}
+        ${s.language ? `<div class="drawer-field"><div class="drawer-field-label">Language Req.</div><div class="drawer-field-value">${escapeHtml(s.language)}</div></div>` : ''}
+        ${s.deadline ? `<div class="drawer-field"><div class="drawer-field-label">Deadline</div><div class="drawer-field-value ${dl.cls}">${dl.full}</div></div>` : ''}
+        <div class="drawer-field"><div class="drawer-field-label">Status</div><div style="margin-top:2px;">${buildStatusBadge(s.status)}</div></div>
+      </div>
+    </div>
+
+    ${checklistTotal > 0 ? `
+    <div class="drawer-section">
+      <div class="drawer-section-title">Application Checklist — ${checklistDone}/${checklistTotal} done</div>
+      <div>
+        ${(s.checklist || []).map(c => `
+          <div class="drawer-checklist-item ${c.done ? 'done' : ''}">
+            <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleCheck('${s.id}','${c.id}'); refreshDrawer('${s.id}')">
+            <span>${escapeHtml(c.text)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>` : ''}
+
+    ${s.notes ? `
+    <div class="drawer-section">
+      <div class="drawer-section-title">Notes</div>
+      <div class="drawer-notes">${escapeHtml(s.notes)}</div>
+    </div>` : ''}
+  `;
+
+  document.getElementById('drawerFooter').innerHTML = `
+    <button class="btn ${isStarred ? 'btn-gold' : 'btn-ghost'}" onclick="toggleStar('${s.id}'); refreshDrawerHeader('${s.id}')">${isStarred ? '⭐ In Shortlist' : '☆ Add to Shortlist'}</button>
+    ${s.link ? `<a href="${escapeAttr(s.link)}" target="_blank" class="btn btn-gold">🔗 Apply Now</a>` : ''}
+    <button class="btn btn-ghost" onclick="closeDrawer(); openModal('${s.id}')">✏️ Edit</button>
+    <button class="btn btn-danger" onclick="closeDrawer(); deleteScholarship('${s.id}')">🗑 Delete</button>
+  `;
+
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function refreshDrawer(id) {
+  // Re-render checklist done state without closing
+  const s = scholarships.find(x => x.id === id);
+  if (!s) return;
+  const checklistDone = (s.checklist || []).filter(c => c.done).length;
+  const checklistTotal = (s.checklist || []).length;
+  const titleEl = document.querySelector('.drawer-section-title:last-of-type');
+  // Just reopen to refresh — lightweight enough
+  openDrawer(id);
+}
+
+function refreshDrawerHeader(id) {
+  openDrawer(id);
+}
+
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeDrawerOutside(e) {
+  if (e.target === document.getElementById('drawerOverlay')) closeDrawer();
+}
+
+// Close drawer on Escape key
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeDrawer();
+    closeModal();
+  }
+});
+
+// ===================== STATS =====================
+
+function renderStats() {
+  const total = scholarships.length;
+  const applied = scholarships.filter(s => s.status === 'Applied' || s.status === 'Shortlisted' || s.status === 'Awarded').length;
+  const awarded = scholarships.filter(s => s.status === 'Awarded').length;
+  const upcoming = scholarships.filter(s => {
+    if (!s.deadline) return false;
+    const days = Math.ceil((new Date(s.deadline) - new Date()) / 86400000);
+    return days >= 0 && days <= 30;
+  }).length;
+
+  const avgChance = total ? Math.round(scholarships.reduce((a, s) => a + (s.chance || 0), 0) / total) : 0;
+  const fullRides = scholarships.filter(s => s.type === 'Full').length;
+
+  // Count scholarships that are already $0 or have high zero_odds (>= 60)
+  const zeroAlready = scholarships.filter(s => s.net_balance && (s.net_balance.includes('$0') || s.net_balance === '0')).length;
+  const zeroReachable = scholarships.filter(s => (s.zero_odds || 0) >= 60).length;
+  const starredCount = scholarships.filter(s => s.starred).length;
+
+  const container = document.getElementById('statsBar');
+  container.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Tracked</div>
+      <div class="stat-value" style="color:var(--accent2)">${total}</div>
+      <div class="stat-sub">${fullRides} full rides</div>
+    </div>
+    <div class="stat-card" style="cursor:pointer" onclick="toggleShortlistFilter()" title="Click to filter">
+      <div class="stat-label">⭐ Shortlisted</div>
+      <div class="stat-value" style="color:var(--gold2)">${starredCount}</div>
+      <div class="stat-sub">click to filter</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Applied</div>
+      <div class="stat-value" style="color:var(--green2)">${applied}</div>
+      <div class="stat-sub">${awarded} awarded</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Chance</div>
+      <div class="stat-value" style="color:${avgChance >= 50 ? 'var(--green2)' : avgChance >= 25 ? 'var(--gold2)' : 'var(--red2)'}">${avgChance}%</div>
+      <div class="stat-sub">Gemini estimate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">$0 Net Reachable</div>
+      <div class="stat-value" style="color:var(--green2)">${zeroReachable}</div>
+      <div class="stat-sub">${zeroAlready} already $0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Deadlines Soon</div>
+      <div class="stat-value" style="color:${upcoming > 0 ? 'var(--gold2)' : 'var(--text2)'}">${upcoming}</div>
+      <div class="stat-sub">within 30 days</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Countries</div>
+      <div class="stat-value" style="color:var(--blue2)">${new Set(scholarships.filter(s=>s.country).map(s=>s.country)).size}</div>
+      <div class="stat-sub">unique destinations</div>
+    </div>
+  `;
+}
+
+// ===================== COUNTRY FILTER =====================
+
+function updateCountryFilter() {
+  const sel = document.getElementById('filterCountry');
+  const current = sel.value;
+  const countries = [...new Set(scholarships.filter(s=>s.country).map(s=>s.country))].sort();
+  sel.innerHTML = '<option value="">All Countries</option>' + countries.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+  if (countries.includes(current)) sel.value = current;
+}
+
+// ===================== VIEW TOGGLE =====================
+
+function setView(view) {
+  currentView = view;
+  document.getElementById('btnGrid').classList.toggle('active', view === 'grid');
+  document.getElementById('btnList').classList.toggle('active', view === 'list');
+  renderAll();
+}
+
+// ===================== IMPORT / EXPORT =====================
+
+function exportData() {
+  if (scholarships.length === 0) { showToast('No scholarships to export', 'error'); return; }
+  const json = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), scholarships }, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `scholarships_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`Exported ${scholarships.length} scholarships`, 'success');
+}
+
+function importData() {
+  document.getElementById('importFile').click();
+}
+
+function handleImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const incoming = data.scholarships || data;
+      if (!Array.isArray(incoming)) throw new Error('Invalid format');
+
+      pendingDeleteId = null;
+      document.getElementById('confirmTitle').textContent = 'Import Scholarships?';
+      document.getElementById('confirmText').textContent = `Import ${incoming.length} scholarships? Choose to merge with or replace your current data.`;
+
+      const confirmBtn = document.getElementById('confirmBtn');
+      confirmBtn.textContent = 'Replace All';
+      confirmBtn.onclick = () => {
+        scholarships = incoming;
+        saveData();
+        renderAll();
+        closeConfirm();
+        showToast(`Imported ${incoming.length} scholarships`, 'success');
+      };
+
+      const mergeBtn = document.createElement('button');
+      mergeBtn.className = 'btn btn-success';
+      mergeBtn.textContent = 'Merge';
+      mergeBtn.onclick = () => {
+        const existingIds = new Set(scholarships.map(s => s.id));
+        const newOnes = incoming.filter(s => !existingIds.has(s.id));
+        scholarships = [...scholarships, ...newOnes];
+        saveData();
+        renderAll();
+        closeConfirm();
+        showToast(`Merged ${newOnes.length} new scholarships`, 'success');
+        mergeBtn.remove();
+      };
+
+      const actions = document.querySelector('.confirm-actions');
+      const cancelBtn = actions.querySelector('.btn-ghost');
+      actions.insertBefore(mergeBtn, cancelBtn);
+
+      document.getElementById('confirmOverlay').classList.add('open');
+    } catch(err) {
+      showToast('Invalid JSON file', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ===================== TOAST =====================
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+  toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(msg)}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 2850);
+}
+
+// ===================== UTILS =====================
+
+function escapeHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escapeAttr(s) {
+  return String(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ===================== INIT =====================
+
+loadData();
+renderAll();
+</script>
+</body>
+</html>
